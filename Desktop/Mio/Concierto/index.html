@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una Noche para Norlin ✨</title>
+<style>
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; font-family:'Georgia','Times New Roman',serif; background:#0a0a0a; color:#f5e6d3; }
+
+/* ============================================
+   WELCOME SCREEN
+   ============================================ */
+#welcome {
+  position:fixed; inset:0; z-index:1000;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background: radial-gradient(ellipse at center, #1a0a1e 0%, #0a0408 70%, #000 100%);
+  transition: opacity 1.2s ease, visibility 1.2s ease;
+}
+#welcome.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+
+#welcome h1 {
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 300; letter-spacing:0.1em;
+  background: linear-gradient(135deg, #f5c6d0, #e8a87c, #d4a0a0);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation: welcomePulse 3s ease-in-out infinite;
+  text-align:center; padding:0 1rem;
+}
+#welcome p {
+  margin-top:1rem; font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+  color:#c4a08a; font-style:italic; opacity:0.8; text-align:center; padding:0 1rem;
+}
+#welcome button {
+  margin-top:2.5rem; padding:0.9rem 2.5rem;
+  background: linear-gradient(135deg, #8b2252, #c0392b);
+  border:1px solid rgba(245,198,208,0.3); border-radius:50px;
+  color:#f5e6d3; font-family:inherit; font-size:1.1rem;
+  cursor:pointer; letter-spacing:0.08em;
+  transition: all 0.4s ease; position:relative; overflow:hidden;
+}
+#welcome button:hover { transform:scale(1.05); box-shadow: 0 0 30px rgba(139,34,82,0.5); }
+
+.welcome-stars { position:absolute; inset:0; pointer-events:none; }
+.welcome-star {
+  position:absolute; width:3px; height:3px; background:#f5c6d0;
+  border-radius:50%; animation: twinkle 2s ease-in-out infinite;
+}
+/* Floating welcome figures */
+.welcome-figure {
+  position:absolute; font-size: clamp(1.2rem, 3vw, 2rem);
+  animation: welcomeFloat 6s ease-in-out infinite;
+  opacity:0.4; pointer-events:none;
+}
+@keyframes welcomeFloat {
+  0%,100% { transform:translateY(0) rotate(0deg); opacity:0.3; }
+  50% { transform:translateY(-15px) rotate(10deg); opacity:0.6; }
+}
+
+@keyframes welcomePulse {
+  0%,100% { filter: brightness(1); }
+  50% { filter: brightness(1.2); }
+}
+@keyframes twinkle {
+  0%,100% { opacity:0.2; transform:scale(0.8); }
+  50% { opacity:1; transform:scale(1.2); }
+}
+
+/* ============================================
+   FAREWELL SCREEN
+   ============================================ */
+#farewell {
+  position:fixed; inset:0; z-index:2000;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background: radial-gradient(ellipse at center, #1a0a1e 0%, #0a0408 60%, #000 100%);
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition: opacity 2s ease, visibility 2s ease;
+  text-align:center; padding:2rem;
+}
+#farewell.show { opacity:1; visibility:visible; pointer-events:auto; }
+
+#farewell .fw-heart {
+  font-size: clamp(3rem, 8vw, 5rem);
+  animation: heartBeat 1.5s ease-in-out infinite;
+  margin-bottom:1.5rem;
+}
+@keyframes heartBeat {
+  0%,100% { transform:scale(1); }
+  15% { transform:scale(1.15); }
+  30% { transform:scale(1); }
+  45% { transform:scale(1.1); }
+  60% { transform:scale(1); }
+}
+#farewell h2 {
+  font-size: clamp(1.8rem, 5vw, 3rem); font-weight:300;
+  background: linear-gradient(135deg, #f5c6d0, #e8a87c, #f5c6d0);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; margin-bottom:1.5rem; line-height:1.3;
+}
+#farewell .fw-msg {
+  font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+  color:#c4a08a; font-style:italic; line-height:1.8;
+  max-width:600px; opacity:0;
+  animation: fwFadeIn 2s ease forwards;
+}
+#farewell .fw-msg.d1 { animation-delay:1s; }
+#farewell .fw-msg.d2 { animation-delay:3s; }
+#farewell .fw-msg.d3 { animation-delay:5s; }
+#farewell .fw-msg.d4 { animation-delay:7s; }
+#farewell .fw-figures {
+  display:flex; gap:1rem; margin-top:2rem; font-size:1.8rem;
+  opacity:0; animation: fwFadeIn 2s ease 8s forwards;
+}
+#farewell .fw-figures span {
+  animation: gentleFloat 3s ease-in-out infinite;
+}
+#farewell .fw-figures span:nth-child(2) { animation-delay:0.5s; }
+#farewell .fw-figures span:nth-child(3) { animation-delay:1s; }
+#farewell .fw-figures span:nth-child(4) { animation-delay:1.5s; }
+#farewell .fw-figures span:nth-child(5) { animation-delay:2s; }
+#farewell .fw-figures span:nth-child(6) { animation-delay:2.5s; }
+#farewell .fw-figures span:nth-child(7) { animation-delay:3s; }
+
+#farewell .fw-replay {
+  margin-top:2rem; padding:0.8rem 2rem;
+  background: linear-gradient(135deg, #8b2252, #c0392b);
+  border:1px solid rgba(245,198,208,0.3); border-radius:50px;
+  color:#f5e6d3; font-family:inherit; font-size:1rem;
+  cursor:pointer; opacity:0; animation: fwFadeIn 2s ease 9s forwards;
+  transition: all 0.4s ease;
+}
+#farewell .fw-replay:hover { transform:scale(1.05); box-shadow:0 0 30px rgba(139,34,82,0.5); }
+
+@keyframes fwFadeIn {
+  from { opacity:0; transform:translateY(15px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* Farewell stars canvas */
+#farewellCanvas {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+}
+
+/* ============================================
+   MAIN CONCERT LAYOUT
+   ============================================ */
+#concert {
+  position:fixed; inset:0; display:flex; flex-direction:column;
+  opacity:0; transition: opacity 1s ease 0.5s;
+}
+#concert.active { opacity:1; }
+
+/* ============================================
+   SCENE CANVAS & OVERLAYS
+   ============================================ */
+#sceneContainer { position:absolute; inset:0; z-index:1; }
+#sceneCanvas { position:absolute; inset:0; width:100%; height:100%; }
+#sceneOverlay {
+  position:absolute; inset:0;
+  transition: background 2s ease, opacity 2s ease;
+}
+
+/* Dedication message area */
+#dedicationMsg {
+  position:absolute; top:12%; left:50%; transform:translateX(-50%);
+  z-index:5; text-align:center; font-size: clamp(0.95rem, 2.8vw, 1.5rem);
+  font-style:italic; color:rgba(245,230,211,0.9);
+  opacity:0; transition: opacity 2s ease;
+  pointer-events:none; text-shadow: 0 0 25px rgba(0,0,0,0.9);
+  max-width:75%; line-height:1.7;
+}
+#dedicationMsg.show { opacity:1; }
+
+/* Second phrase that appears later */
+#dedicationMsg2 {
+  position:absolute; bottom:22%; left:50%; transform:translateX(-50%);
+  z-index:5; text-align:center; font-size: clamp(0.8rem, 2.2vw, 1.1rem);
+  font-style:italic; color:rgba(212,160,160,0.8);
+  opacity:0; transition: opacity 2s ease;
+  pointer-events:none; text-shadow: 0 0 20px rgba(0,0,0,0.8);
+  max-width:70%; line-height:1.6;
+}
+#dedicationMsg2.show { opacity:1; }
+
+/* ============================================
+   CSS SCENE ELEMENTS
+   ============================================ */
+.scene-element {
+  position:absolute; pointer-events:none; z-index:2;
+  transition: opacity 1.5s ease;
+}
+
+/* Floating emoji figures */
+.floating-figure {
+  position:absolute; pointer-events:none; z-index:3;
+  animation: figFloat linear infinite;
+  opacity:0.6;
+}
+@keyframes figFloat {
+  0% { transform:translate(0,-30px) rotate(0deg) scale(0.8); opacity:0; }
+  10% { opacity:0.6; }
+  90% { opacity:0.6; }
+  100% { transform:translate(var(--drift), 100vh) rotate(var(--rot)) scale(1); opacity:0; }
+}
+
+/* Candles for Ana scene */
+.candle {
+  position:absolute; bottom:20%; width:8px; height:40px;
+  background: linear-gradient(to top, #f5deb3, #deb887);
+  border-radius: 2px 2px 0 0;
+}
+.candle::before {
+  content:''; position:absolute; top:-15px; left:50%; transform:translateX(-50%);
+  width:12px; height:18px;
+  background: radial-gradient(ellipse, #ffd700 20%, #ff8c00 50%, transparent 70%);
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flicker 0.8s ease-in-out infinite alternate;
+}
+@keyframes flicker {
+  0% { transform:translateX(-50%) scale(1) rotate(-2deg); opacity:0.9; }
+  50% { transform:translateX(-50%) scale(1.1) rotate(1deg); opacity:1; }
+  100% { transform:translateX(-50%) scale(0.95) rotate(-1deg); opacity:0.85; }
+}
+
+/* Rain */
+.raindrop {
+  position:absolute; width:1px; background: linear-gradient(to bottom, transparent, rgba(174,194,224,0.5));
+  animation: rain linear infinite;
+}
+@keyframes rain {
+  0% { transform:translateY(-100vh); opacity:0; }
+  10% { opacity:1; }
+  90% { opacity:1; }
+  100% { transform:translateY(100vh); opacity:0; }
+}
+
+/* Petals */
+.petal {
+  position:absolute; width:12px; height:12px; border-radius:50% 0 50% 0;
+  animation: floatPetal linear infinite; opacity:0.7;
+}
+@keyframes floatPetal {
+  0% { transform: translate(0, -20px) rotate(0deg); opacity:0; }
+  10% { opacity:0.7; }
+  90% { opacity:0.7; }
+  100% { transform: translate(80px, 100vh) rotate(360deg); opacity:0; }
+}
+
+/* Papel picado */
+.papel-picado {
+  position:absolute; width:10px; height:14px; border-radius:2px;
+  animation: papelFall linear infinite;
+}
+@keyframes papelFall {
+  0% { transform: translate(0,-20px) rotate(0deg); opacity:0; }
+  10% { opacity:0.8; }
+  100% { transform: translate(30px, 100vh) rotate(720deg); opacity:0; }
+}
+
+/* Neon pulse */
+.neon-ring {
+  position:absolute; border-radius:50%; border:2px solid;
+  animation: neonPulse 2s ease-in-out infinite;
+}
+@keyframes neonPulse {
+  0%,100% { transform:scale(0.8); opacity:0.3; }
+  50% { transform:scale(1.2); opacity:0.8; }
+}
+
+/* Smoke */
+.smoke {
+  position:absolute; border-radius:50%;
+  background: radial-gradient(circle, rgba(200,180,180,0.15), transparent);
+  animation: smokeDrift linear infinite;
+}
+@keyframes smokeDrift {
+  0% { transform: translate(0,0) scale(1); opacity:0; }
+  20% { opacity:0.15; }
+  80% { opacity:0.05; }
+  100% { transform: translate(-60px,-200px) scale(3); opacity:0; }
+}
+
+/* Stage lights */
+.stage-light {
+  position:absolute; top:-10%; width:4px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.8), transparent);
+  transform-origin: top center;
+  animation: stageSwing 4s ease-in-out infinite;
+}
+@keyframes stageSwing {
+  0%,100% { transform:rotate(-15deg); }
+  50% { transform:rotate(15deg); }
+}
+
+/* ============================================
+   PLAYER BAR
+   ============================================ */
+#player {
+  position:absolute; bottom:0; left:0; right:0; z-index:50;
+  background: linear-gradient(to top, rgba(10,4,8,0.97), rgba(10,4,8,0.75), transparent);
+  padding: 0.8rem 1rem 1rem;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+
+#songTitle {
+  text-align:center; font-size: clamp(0.85rem, 2.5vw, 1.15rem);
+  color:#f5c6d0; margin-bottom:0.5rem; letter-spacing:0.05em;
+  font-style:italic;
+}
+
+#progressContainer {
+  width:100%; height:4px; background:rgba(245,198,208,0.15);
+  border-radius:2px; cursor:pointer; margin-bottom:0.7rem; position:relative;
+}
+#progressBar {
+  height:100%; background: linear-gradient(90deg, #8b2252, #e8a87c);
+  border-radius:2px; width:0%; transition: width 0.3s linear;
+  position:relative;
+}
+#progressBar::after {
+  content:''; position:absolute; right:-5px; top:50%; transform:translateY(-50%);
+  width:10px; height:10px; background:#f5c6d0; border-radius:50%;
+  opacity:0; transition:opacity 0.3s;
+}
+#progressContainer:hover #progressBar::after { opacity:1; }
+
+#controls {
+  display:flex; align-items:center; justify-content:center; gap: clamp(0.8rem, 3vw, 2rem);
+}
+
+.ctrl-btn {
+  background:none; border:none; color:#f5e6d3; cursor:pointer;
+  font-size: clamp(1.2rem, 3vw, 1.5rem); padding:0.4rem;
+  transition: color 0.3s, transform 0.2s;
+  display:flex; align-items:center; justify-content:center;
+}
+.ctrl-btn:hover { color:#f5c6d0; transform:scale(1.15); }
+.ctrl-btn.play-btn { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+
+#volumeContainer {
+  display:flex; align-items:center; gap:0.4rem;
+  position:absolute; right:1rem; bottom:1rem;
+}
+#volumeSlider {
+  -webkit-appearance:none; appearance:none;
+  width: clamp(50px, 10vw, 80px); height:3px;
+  background:rgba(245,198,208,0.3); border-radius:2px; outline:none;
+}
+#volumeSlider::-webkit-slider-thumb {
+  -webkit-appearance:none; width:12px; height:12px;
+  background:#f5c6d0; border-radius:50%; cursor:pointer;
+}
+#volumeSlider::-moz-range-thumb {
+  width:12px; height:12px;
+  background:#f5c6d0; border-radius:50%; cursor:pointer; border:none;
+}
+.vol-icon { font-size:0.9rem; color:#c4a08a; }
+
+#timeDisplay {
+  position:absolute; left:1rem; bottom:1.1rem;
+  font-size:0.75rem; color:#c4a08a; font-family:monospace;
+}
+
+/* ============================================
+   TRACK LIST TOGGLE
+   ============================================ */
+#tracklistBtn {
+  position:absolute; top:1rem; right:1rem; z-index:60;
+  background:rgba(139,34,82,0.4); border:1px solid rgba(245,198,208,0.2);
+  color:#f5e6d3; padding:0.5rem 0.8rem; border-radius:25px;
+  cursor:pointer; font-family:inherit; font-size:0.85rem;
+  backdrop-filter:blur(5px); transition:all 0.3s;
+}
+#tracklistBtn:hover { background:rgba(139,34,82,0.7); }
+
+#tracklist {
+  position:absolute; top:3.5rem; right:1rem; z-index:60;
+  background:rgba(10,4,8,0.92); border:1px solid rgba(245,198,208,0.15);
+  border-radius:12px; padding:0.8rem 0; width:260px;
+  max-height:70vh; overflow-y:auto;
+  backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px);
+  opacity:0; visibility:hidden; transform:translateY(-10px);
+  transition: all 0.4s ease;
+}
+#tracklist.open { opacity:1; visibility:visible; transform:translateY(0); }
+#tracklist::-webkit-scrollbar { width:4px; }
+#tracklist::-webkit-scrollbar-thumb { background:rgba(245,198,208,0.3); border-radius:2px; }
+
+.track-item {
+  padding:0.6rem 1.2rem; cursor:pointer;
+  font-size:0.85rem; color:#c4a08a;
+  transition: background 0.3s, color 0.3s;
+  display:flex; align-items:center; gap:0.6rem;
+}
+.track-item:hover { background:rgba(139,34,82,0.3); color:#f5c6d0; }
+.track-item.active { color:#f5c6d0; background:rgba(139,34,82,0.2); }
+.track-num { font-size:0.7rem; opacity:0.5; width:1.2rem; text-align:right; }
+
+/* ============================================
+   DEDICATION HEADER
+   ============================================ */
+#headerDedication {
+  position:absolute; top:1rem; left:1rem; z-index:55;
+  font-size: clamp(0.75rem, 2vw, 0.95rem);
+  color:rgba(245,198,208,0.6); font-style:italic;
+  pointer-events:none;
+}
+
+/* ============================================
+   UTILITY ANIMATIONS
+   ============================================ */
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes gentleFloat {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-10px); }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media(max-width:600px) {
+  #volumeContainer { display:none; }
+  #timeDisplay { font-size:0.65rem; left:0.5rem; bottom:1.2rem; }
+  #player { padding:0.6rem 0.6rem 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     WELCOME SCREEN
+     ============================================ -->
+<div id="welcome">
+  <div class="welcome-stars" id="welcomeStars"></div>
+  <h1>Una noche para Norlin ✨</h1>
+  <p>Un pequeño concierto digital hecho con cariño.</p>
+  <button id="enterBtn" onclick="enterConcert()">Entrar al concierto</button>
+</div>
+
+<!-- ============================================
+     FAREWELL SCREEN
+     ============================================ -->
+<div id="farewell">
+  <canvas id="farewellCanvas"></canvas>
+  <div class="fw-heart">❤️</div>
+  <h2>Gracias por quedarte<br>hasta el final, Norlin</h2>
+  <p class="fw-msg d1">Cada canción fue elegida pensando en ti.<br>Cada escenario fue pintado con cariño.</p>
+  <p class="fw-msg d2">Quizás esto no sea un concierto de verdad…<br>pero el cariño que hay aquí sí es verdadero. 💕</p>
+  <p class="fw-msg d3">Si llegaste hasta aquí, gracias por todo lo que haces.<br>Gracias por ser tú. Te quiero mucho. 🧸</p>
+  <p class="fw-msg d4">Este pequeño rincón digital siempre estará aquí,<br>esperando que vuelvas a darle play. 🌹✨</p>
+  <div class="fw-figures">
+    <span>🧸</span><span>❤️</span><span>🌷</span><span>🌹</span><span>🦋</span><span>🌸</span><span>⭐</span>
+  </div>
+  <button class="fw-replay" onclick="replayConcert()">🎵 Escuchar otra vez</button>
+</div>
+
+<!-- ============================================
+     CONCERT MAIN
+     ============================================ -->
+<div id="concert">
+  <div id="sceneContainer">
+    <canvas id="sceneCanvas"></canvas>
+    <div id="sceneOverlay"></div>
+    <div id="cssElements"></div>
+    <div id="dedicationMsg"></div>
+    <div id="dedicationMsg2"></div>
+  </div>
+
+  <div id="headerDedication">Para Norlin ❤️</div>
+
+  <button id="tracklistBtn" onclick="toggleTracklist()">♫ Canciones</button>
+  <div id="tracklist"></div>
+
+  <div id="player">
+    <div id="songTitle">Esperando canción...</div>
+    <div id="progressContainer" onclick="seekTo(event)">
+      <div id="progressBar"></div>
+    </div>
+    <div id="controls">
+      <button class="ctrl-btn" onclick="prevTrack()" title="Anterior">⏮</button>
+      <button class="ctrl-btn play-btn" id="playBtn" onclick="togglePlay()" title="Play">▶</button>
+      <button class="ctrl-btn" onclick="nextTrack()" title="Siguiente">⏭</button>
+    </div>
+    <div id="timeDisplay">0:00 / 0:00</div>
+    <div id="volumeContainer">
+      <span class="vol-icon">🔊</span>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" oninput="setVolume(this.value)">
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================
+   TRACK DATA
+   ============================================ */
+const tracks = [
+  { title:"Flaco", file:"musica/flaco.mp3", scene:"flaco" },
+  { title:"Primaveral", file:"musica/primaveral.mp3", scene:"primaveral" },
+  { title:"Mi Buen Amor", file:"musica/mi-buen-amor.mp3", scene:"miBuenAmor" },
+  { title:"Amárrame", file:"musica/amarrame.mp3", scene:"amarrame" },
+  { title:"Cielito de Abril", file:"musica/cielito-de-abril.mp3", scene:"cielitoDeAbril" },
+  { title:"Pa Dónde Se Fue", file:"musica/pa-donde-se-fue.mp3", scene:"paDondeElse" },
+  { title:"La Trenza", file:"musica/la-trenza.mp3", scene:"laTrenza" },
+  { title:"Que Sí", file:"musica/que-si.mp3", scene:"queSi" },
+  { title:"Ana", file:"musica/ana.mp3", scene:"ana" },
+  { title:"Yo Te Qui", file:"musica/yo-te-qui.mp3", scene:"yoTeQui" }
+];
+
+/* ============================================
+   MULTIPLE PHRASES PER SONG
+   ============================================ */
+const songPhrases = [
+  // 0 - Flaco
+  [
+    "Hay noches donde la melancolía se vuelve poesía… y esta es una de ellas, Norlin.",
+    "En la penumbra de esta canción, cada suspiro te tiene a ti como destino. 🌙"
+  ],
+  // 1 - Primaveral
+  [
+    "Como flores que nacen sin pedir permiso, así llegaste tú a alegrar todo. 🌸",
+    "La primavera no está en el calendario… está en cada momento que pienso en ti. 🌷"
+  ],
+  // 2 - Mi Buen Amor
+  [
+    "Hay amores que no se dicen, se sienten… y este es uno de ellos. ❤️",
+    "Cada acorde de esta canción guarda un pedacito de lo que significas, Norlin."
+  ],
+  // 3 - Amárrame
+  [
+    "Con la fuerza de mil latidos… esta canción es energía pura dedicada a ti. ⚡",
+    "Que la música te envuelva como un abrazo que no quiere soltar. 💜"
+  ],
+  // 4 - Cielito de Abril
+  [
+    "Eres como un cielo despejado en abril: calma, paz y belleza. ☁️",
+    "A veces los sentimientos también se programan… y los míos tienen tu nombre. ✨"
+  ],
+  // 5 - Pa Dónde Se Fue
+  [
+    "Hay lluvias que limpian el alma… deja que esta canción te abrace suavecito. 🌧️",
+    "La nostalgia a veces es bonita, porque significa que hubo algo hermoso que recordar."
+  ],
+  // 6 - La Trenza
+  [
+    "Como las raíces que nos sostienen, así de fuerte es el cariño que hay aquí. 🌿",
+    "La tradición y el corazón se trenzan juntos… como esta canción contigo, Norlin."
+  ],
+  // 7 - Que Sí
+  [
+    "¡Que sí! Que este concierto es para ti. ¡Que sí! Que todo esto es con cariño. 🎉",
+    "La alegría es mejor cuando se comparte… y hoy la comparto contigo. 🌟"
+  ],
+  // 8 - Ana
+  [
+    "En la intimidad de esta canción, cada vela encendida es un deseo que te dedico. 🕯️",
+    "Hay silencios que dicen más que mil palabras… escucha el mío y siente lo que hay. 🤎"
+  ],
+  // 9 - Yo Te Qui
+  [
+    "Esta es la última canción… pero no el último latido que te dedico. ⭐",
+    "Cada estrella que ves aquí fue puesta ahí pensando en ti, Norlin. Gracias por existir. 💫"
+  ]
+];
+
+/* Figures associated with each scene (emoji for CSS floating + canvas drawing) */
+const sceneFigures = {
+  flaco:        ['🥀','🍷','🌙','💔','🖤'],
+  primaveral:   ['🌸','🌷','🌺','🌼','🦋','🌿'],
+  miBuenAmor:   ['❤️','💕','🌹','💗','🧸'],
+  amarrame:     ['⚡','💜','🔮','💫','🖤'],
+  cielitoDeAbril:['☁️','🕊️','🦋','✨','💙'],
+  paDondeElse:  ['🌧️','💧','🌃','🍂','🌫️'],
+  laTrenza:     ['🌿','🌻','🎭','🪅','🌾'],
+  queSi:        ['🎉','🌟','💛','🎶','🎊','💃'],
+  ana:          ['🕯️','🤎','🌑','🖤','🔥'],
+  yoTeQui:      ['⭐','💫','❤️','🌟','🧸','🌹','✨']
+};
+
+/* ============================================
+   AUDIO & STATE
+   ============================================ */
+let audio = new Audio();
+audio.volume = 0.7;
+let currentTrack = 0;
+let isPlaying = false;
+let animFrameId = null;
+let dedicationTimers = [];
+let farewellShown = false;
+
+const canvas = document.getElementById('sceneCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+/* ============================================
+   WELCOME
+   ============================================ */
+function createWelcomeStars() {
+  const cont = document.getElementById('welcomeStars');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'welcome-star';
+    s.style.left = Math.random()*100 + '%';
+    s.style.top = Math.random()*100 + '%';
+    s.style.animationDelay = (Math.random()*3) + 's';
+    s.style.animationDuration = (1.5 + Math.random()*2) + 's';
+    cont.appendChild(s);
+  }
+  // Floating figures on welcome
+  const wFigs = ['🧸','❤️','🌹','🌷','🦋','🎵','⭐','🌸','💕','🌙'];
+  wFigs.forEach((fig, i) => {
+    const d = document.createElement('div');
+    d.className = 'welcome-figure';
+    d.textContent = fig;
+    d.style.left = (5 + Math.random()*85) + '%';
+    d.style.top = (5 + Math.random()*85) + '%';
+    d.style.animationDelay = (i*0.7) + 's';
+    d.style.animationDuration = (4 + Math.random()*4) + 's';
+    cont.appendChild(d);
+  });
+}
+createWelcomeStars();
+
+function enterConcert() {
+  document.getElementById('welcome').classList.add('hidden');
+  document.getElementById('concert').classList.add('active');
+  buildTracklist();
+  loadTrack(0);
+}
+
+/* ============================================
+   TRACKLIST UI
+   ============================================ */
+function buildTracklist() {
+  const tl = document.getElementById('tracklist');
+  tl.innerHTML = '';
+  tracks.forEach((t, i) => {
+    const d = document.createElement('div');
+    d.className = 'track-item' + (i === currentTrack ? ' active' : '');
+    d.innerHTML = '<span class="track-num">' + (i+1) + '</span> ' + t.title;
+    d.onclick = () => { loadTrack(i); playAudio(); toggleTracklist(); };
+    tl.appendChild(d);
+  });
+}
+
+function toggleTracklist() {
+  document.getElementById('tracklist').classList.toggle('open');
+}
+
+function updateTracklistUI() {
+  document.querySelectorAll('.track-item').forEach((el, i) => {
+    el.classList.toggle('active', i === currentTrack);
+  });
+}
+
+/* ============================================
+   PLAYER CONTROLS
+   ============================================ */
+function loadTrack(index) {
+  currentTrack = index;
+  audio.src = tracks[index].file;
+  document.getElementById('songTitle').textContent = tracks[index].title;
+  updateTracklistUI();
+  loadScene(tracks[index].scene);
+  showDedications(index);
+}
+
+function playAudio() {
+  audio.play().catch(()=>{});
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = '⏸';
+}
+
+function pauseAudio() {
+  audio.pause();
+  isPlaying = false;
+  document.getElementById('playBtn').textContent = '▶';
+}
+
+function togglePlay() {
+  if (isPlaying) pauseAudio();
+  else playAudio();
+}
+
+function nextTrack() {
+  // If we're on the last track, show farewell
+  if (currentTrack === tracks.length - 1) {
+    showFarewell();
+    return;
+  }
+  currentTrack = (currentTrack + 1) % tracks.length;
+  loadTrack(currentTrack);
+  if (isPlaying) playAudio();
+}
+
+function prevTrack() {
+  currentTrack = (currentTrack - 1 + tracks.length) % tracks.length;
+  loadTrack(currentTrack);
+  if (isPlaying) playAudio();
+}
+
+function seekTo(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  if (audio.duration) audio.currentTime = pct * audio.duration;
+}
+
+function setVolume(v) { audio.volume = parseFloat(v); }
+
+audio.addEventListener('ended', nextTrack);
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('timeDisplay').textContent =
+    formatTime(audio.currentTime) + ' / ' + formatTime(audio.duration);
+});
+
+function formatTime(s) {
+  const m = Math.floor(s/60);
+  const sec = Math.floor(s%60);
+  return m + ':' + (sec<10?'0':'') + sec;
+}
+
+/* ============================================
+   FAREWELL SCREEN
+   ============================================ */
+function showFarewell() {
+  pauseAudio();
+  farewellShown = true;
+  document.getElementById('farewell').classList.add('show');
+  startFarewellAnimation();
+}
+
+function replayConcert() {
+  farewellShown = false;
+  document.getElementById('farewell').classList.remove('show');
+  loadTrack(0);
+  playAudio();
+}
+
+let fwAnimId = null;
+function startFarewellAnimation() {
+  const fwCanvas = document.getElementById('farewellCanvas');
+  const fwCtx = fwCanvas.getContext('2d');
+  fwCanvas.width = window.innerWidth;
+  fwCanvas.height = window.innerHeight;
+
+  const fwParticles = [];
+  for (let i = 0; i < 60; i++) {
+    fwParticles.push({
+      x: Math.random()*fwCanvas.width,
+      y: Math.random()*fwCanvas.height,
+      r: 0.5 + Math.random()*2.5,
+      vx: -0.3 + Math.random()*0.6,
+      vy: -0.2 - Math.random()*0.3,
+      alpha: 0.2 + Math.random()*0.6,
+      color: ['rgba(245,198,208,','rgba(255,215,0,','rgba(200,180,255,','rgba(255,180,180,'][Math.floor(Math.random()*4)],
+      pulse: true,
+      pulseSpeed: 0.01 + Math.random()*0.02,
+      pulsePhase: Math.random()*Math.PI*2
+    });
+  }
+
+  let fwFrame = 0;
+  function fwRender() {
+    fwAnimId = requestAnimationFrame(fwRender);
+    fwFrame++;
+    fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+    fwParticles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = fwCanvas.width + 10;
+      if (p.x > fwCanvas.width + 10) p.x = -10;
+      if (p.y < -10) p.y = fwCanvas.height + 10;
+
+      let a = p.alpha;
+      if (p.pulse) a *= 0.5 + 0.5*Math.sin(fwFrame*p.pulseSpeed + p.pulsePhase);
+
+      fwCtx.beginPath();
+      fwCtx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      fwCtx.fillStyle = p.color + a + ')';
+      fwCtx.fill();
+    });
+
+    // Draw floating hearts and stars
+    const figs = ['❤','⭐','🧸','🌹','✨'];
+    for (let i = 0; i < 5; i++) {
+      const fx = fwCanvas.width*(0.1 + i*0.2) + Math.sin(fwFrame*0.008 + i*2)*40;
+      const fy = fwCanvas.height*0.3 + Math.cos(fwFrame*0.006 + i)*50 + Math.sin(fwFrame*0.01 + i*1.5)*20;
+      fwCtx.font = '20px serif';
+      fwCtx.globalAlpha = 0.2 + 0.1*Math.sin(fwFrame*0.02 + i);
+      fwCtx.fillText(figs[i], fx, fy);
+    }
+    fwCtx.globalAlpha = 1;
+  }
+  fwRender();
+}
+
+/* ============================================
+   DEDICATION MESSAGES - MULTIPLE PER SONG
+   ============================================ */
+function showDedications(index) {
+  // Clear any existing timers
+  dedicationTimers.forEach(t => clearTimeout(t));
+  dedicationTimers = [];
+
+  const el1 = document.getElementById('dedicationMsg');
+  const el2 = document.getElementById('dedicationMsg2');
+  el1.classList.remove('show');
+  el2.classList.remove('show');
+
+  const phrases = songPhrases[index] || [];
+
+  // First phrase appears at 2 seconds
+  if (phrases[0]) {
+    dedicationTimers.push(setTimeout(() => {
+      el1.textContent = phrases[0];
+      el1.classList.add('show');
+    }, 2000));
+    dedicationTimers.push(setTimeout(() => {
+      el1.classList.remove('show');
+    }, 12000));
+  }
+
+  // Second phrase appears at 20 seconds
+  if (phrases[1]) {
+    dedicationTimers.push(setTimeout(() => {
+      el2.textContent = phrases[1];
+      el2.classList.add('show');
+    }, 20000));
+    dedicationTimers.push(setTimeout(() => {
+      el2.classList.remove('show');
+    }, 32000));
+  }
+}
+
+/* ============================================
+   SCENE MANAGER
+   ============================================ */
+let currentScene = null;
+let particles = [];
+let sceneParams = {};
+let canvasFigures = []; // figures drawn on canvas (hearts, bears, tulips, etc.)
+
+function loadScene(sceneName) {
+  currentScene = sceneName;
+  particles = [];
+  sceneParams = {};
+  canvasFigures = [];
+  clearCSSElements();
+  setOverlay(sceneName);
+  initScene(sceneName);
+  spawnFloatingFigures(sceneName);
+  spawnCanvasFigures(sceneName);
+}
+
+function clearCSSElements() {
+  document.getElementById('cssElements').innerHTML = '';
+}
+
+/* ============================================
+   FLOATING EMOJI FIGURES (CSS)
+   ============================================ */
+function spawnFloatingFigures(scene) {
+  const el = document.getElementById('cssElements');
+  const figs = sceneFigures[scene] || ['❤️'];
+  // Spawn 8 floating emoji figures
+  for (let i = 0; i < 8; i++) {
+    const fig = document.createElement('div');
+    fig.className = 'floating-figure';
+    fig.textContent = figs[Math.floor(Math.random()*figs.length)];
+    fig.style.left = Math.random()*90 + '%';
+    fig.style.fontSize = (14 + Math.random()*18) + 'px';
+    fig.style.setProperty('--drift', ((-40 + Math.random()*80)) + 'px');
+    fig.style.setProperty('--rot', (Math.random()*360) + 'deg');
+    fig.style.animationDuration = (8 + Math.random()*10) + 's';
+    fig.style.animationDelay = (Math.random()*12) + 's';
+    el.appendChild(fig);
+  }
+}
+
+/* ============================================
+   CANVAS-DRAWN FIGURES (hearts, bears, tulips, flowers, stars, butterflies, music notes)
+   ============================================ */
+function spawnCanvasFigures(scene) {
+  // Decide which figure types to draw per scene
+  const figMap = {
+    flaco:         ['heart_broken','music_note','rose'],
+    primaveral:    ['tulip','flower','butterfly','heart'],
+    miBuenAmor:    ['heart','bear','rose','heart'],
+    amarrame:      ['heart','lightning','star'],
+    cielitoDeAbril:['butterfly','cloud_heart','star','flower'],
+    paDondeElse:   ['music_note','heart','raindrop_heart'],
+    laTrenza:      ['flower','star','heart','music_note'],
+    queSi:         ['star','heart','music_note','flower'],
+    ana:           ['heart','rose','bear','candle_heart'],
+    yoTeQui:       ['star','heart','bear','tulip','rose','butterfly']
+  };
+  const types = figMap[scene] || ['heart'];
+
+  // Spawn 6-10 canvas figures that float gently
+  const count = scene === 'yoTeQui' ? 12 : 7;
+  for (let i = 0; i < count; i++) {
+    canvasFigures.push({
+      type: types[Math.floor(Math.random()*types.length)],
+      x: Math.random()*W,
+      y: Math.random()*H,
+      size: 10 + Math.random()*16,
+      vx: -0.15 + Math.random()*0.3,
+      vy: -0.15 + Math.random()*0.3,
+      alpha: 0.15 + Math.random()*0.25,
+      rotation: Math.random()*Math.PI*2,
+      rotSpeed: -0.005 + Math.random()*0.01,
+      phase: Math.random()*Math.PI*2,
+      floatAmp: 8 + Math.random()*12,
+      floatSpeed: 0.005 + Math.random()*0.01,
+      baseY: 0
+    });
+    canvasFigures[canvasFigures.length-1].baseY = canvasFigures[canvasFigures.length-1].y;
+  }
+}
+
+/* Canvas figure drawing functions */
+function drawHeart(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  const s = size;
+  ctx.moveTo(x, y + s*0.3);
+  ctx.bezierCurveTo(x, y, x - s, y, x - s, y + s*0.3);
+  ctx.bezierCurveTo(x - s, y + s*0.7, x, y + s, x, y + s*1.2);
+  ctx.bezierCurveTo(x, y + s, x + s, y + s*0.7, x + s, y + s*0.3);
+  ctx.bezierCurveTo(x + s, y, x, y, x, y + s*0.3);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawStar(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const angle = (i*4*Math.PI/5) - Math.PI/2;
+    const px = x + Math.cos(angle)*size;
+    const py = y + Math.sin(angle)*size;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBear(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  const s = size;
+  // Head
+  ctx.beginPath();
+  ctx.arc(x, y, s*0.7, 0, Math.PI*2);
+  ctx.fill();
+  // Ears
+  ctx.beginPath();
+  ctx.arc(x - s*0.55, y - s*0.55, s*0.3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x + s*0.55, y - s*0.55, s*0.3, 0, Math.PI*2);
+  ctx.fill();
+  // Inner ears
+  ctx.fillStyle = color === '#d4a08a' ? '#c4907a' : '#e8a87c';
+  ctx.beginPath();
+  ctx.arc(x - s*0.55, y - s*0.55, s*0.15, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x + s*0.55, y - s*0.55, s*0.15, 0, Math.PI*2);
+  ctx.fill();
+  // Eyes
+  ctx.fillStyle = '#1a1a2e';
+  ctx.beginPath();
+  ctx.arc(x - s*0.22, y - s*0.1, s*0.08, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x + s*0.22, y - s*0.1, s*0.08, 0, Math.PI*2);
+  ctx.fill();
+  // Nose
+  ctx.fillStyle = '#8b4513';
+  ctx.beginPath();
+  ctx.arc(x, y + s*0.1, s*0.1, 0, Math.PI*2);
+  ctx.fill();
+  // Mouth
+  ctx.strokeStyle = '#8b4513';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y + s*0.2, s*0.12, 0, Math.PI);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTulip(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const s = size;
+  // Stem
+  ctx.strokeStyle = '#4a7c59';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y + s*0.3);
+  ctx.lineTo(x, y + s*1.5);
+  ctx.stroke();
+  // Leaf
+  ctx.fillStyle = '#5a8c69';
+  ctx.beginPath();
+  ctx.ellipse(x + s*0.3, y + s, s*0.25, s*0.08, 0.5, 0, Math.PI*2);
+  ctx.fill();
+  // Petals
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y, s*0.25, s*0.45, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x - s*0.18, y + s*0.05, s*0.22, s*0.4, -0.2, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x + s*0.18, y + s*0.05, s*0.22, s*0.4, 0.2, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFlower(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  const s = size;
+  for (let i = 0; i < 6; i++) {
+    const angle = (i/6)*Math.PI*2;
+    const px = x + Math.cos(angle)*s*0.5;
+    const py = y + Math.sin(angle)*s*0.5;
+    ctx.beginPath();
+    ctx.arc(px, py, s*0.3, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // Center
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(x, y, s*0.22, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRose(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const s = size;
+  // Stem
+  ctx.strokeStyle = '#3a6b35';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x, y + s*0.4);
+  ctx.quadraticCurveTo(x + s*0.2, y + s, x, y + s*1.4);
+  ctx.stroke();
+  // Rose layers
+  const layers = [s*0.45, s*0.35, s*0.22, s*0.12];
+  const colors = [color, '#c0394f', '#d44060', '#e05575'];
+  layers.forEach((r, i) => {
+    ctx.fillStyle = colors[i] || color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawButterfly(x, y, size, color, alpha, frame) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  const s = size;
+  const wingFlap = 0.3 + 0.7*Math.abs(Math.sin(frame*0.05));
+  // Left wings
+  ctx.beginPath();
+  ctx.ellipse(x - s*0.35, y - s*0.1, s*0.35*wingFlap, s*0.45, -0.3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x - s*0.25, y + s*0.2, s*0.25*wingFlap, s*0.3, -0.2, 0, Math.PI*2);
+  ctx.fill();
+  // Right wings
+  ctx.beginPath();
+  ctx.ellipse(x + s*0.35, y - s*0.1, s*0.35*wingFlap, s*0.45, 0.3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x + s*0.25, y + s*0.2, s*0.25*wingFlap, s*0.3, 0.2, 0, Math.PI*2);
+  ctx.fill();
+  // Body
+  ctx.fillStyle = '#2c1810';
+  ctx.beginPath();
+  ctx.ellipse(x, y, s*0.06, s*0.35, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawMusicNote(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  const s = size;
+  // Note head
+  ctx.beginPath();
+  ctx.ellipse(x, y, s*0.3, s*0.22, -0.3, 0, Math.PI*2);
+  ctx.fill();
+  // Stem
+  ctx.beginPath();
+  ctx.moveTo(x + s*0.25, y - s*0.05);
+  ctx.lineTo(x + s*0.25, y - s*1.2);
+  ctx.stroke();
+  // Flag
+  ctx.beginPath();
+  ctx.moveTo(x + s*0.25, y - s*1.2);
+  ctx.quadraticCurveTo(x + s*0.7, y - s*0.9, x + s*0.3, y - s*0.6);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLightning(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  const s = size;
+  ctx.beginPath();
+  ctx.moveTo(x, y - s*0.8);
+  ctx.lineTo(x - s*0.3, y);
+  ctx.lineTo(x + s*0.05, y - s*0.05);
+  ctx.lineTo(x - s*0.1, y + s*0.8);
+  ctx.lineTo(x + s*0.35, y - s*0.1);
+  ctx.lineTo(x + s*0.05, y + s*0.05);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Scene figure color palettes
+const figColorMap = {
+  flaco:          { heart:'#8b2252', star:'#c0392b', bear:'#d4a08a', tulip:'#c0392b', flower:'#8b2252', rose:'#a0324a', butterfly:'#c0392b', music_note:'#d4a0a0' },
+  primaveral:     { heart:'#f5c6d0', star:'#e8a87c', bear:'#d4a08a', tulip:'#f0b7c4', flower:'#c9a0dc', rose:'#f5c6d0', butterfly:'#c9a0dc', music_note:'#e8a87c' },
+  miBuenAmor:     { heart:'#c0392b', star:'#e8a87c', bear:'#d4a08a', tulip:'#c0392b', flower:'#d4a0a0', rose:'#b03040', butterfly:'#d4a0a0', music_note:'#e8a87c' },
+  amarrame:       { heart:'#ff006e', star:'#8338ec', bear:'#d4a08a', tulip:'#ff006e', flower:'#3a86ff', rose:'#ff006e', butterfly:'#8338ec', music_note:'#3a86ff' },
+  cielitoDeAbril: { heart:'#a0c4e8', star:'#d0e8ff', bear:'#d4a08a', tulip:'#a0c4e8', flower:'#b0d0f0', rose:'#a0c4e8', butterfly:'#b0c8e8', music_note:'#a0c4e8' },
+  paDondeElse:    { heart:'#7a8ea0', star:'#a0b0c0', bear:'#b0a090', tulip:'#7a8ea0', flower:'#8090a0', rose:'#7a8ea0', butterfly:'#8a9aaa', music_note:'#a0b0c0' },
+  laTrenza:       { heart:'#c0784a', star:'#d4a060', bear:'#c4a08a', tulip:'#c0784a', flower:'#d4a060', rose:'#b06840', butterfly:'#c0784a', music_note:'#d4a060' },
+  queSi:          { heart:'#ff6b6b', star:'#ffd700', bear:'#d4a08a', tulip:'#ff6b6b', flower:'#ffa07a', rose:'#ff6b6b', butterfly:'#ffd700', music_note:'#ffa07a' },
+  ana:            { heart:'#8b6914', star:'#c4a050', bear:'#a08060', tulip:'#8b6914', flower:'#c4a050', rose:'#8b5a2a', butterfly:'#8b6914', music_note:'#c4a050' },
+  yoTeQui:        { heart:'#f5c6d0', star:'#ffd700', bear:'#d4a08a', tulip:'#f5c6d0', flower:'#c9a0dc', rose:'#e05575', butterfly:'#c9a0dc', music_note:'#ffd700' }
+};
+
+function setOverlay(scene) {
+  const ov = document.getElementById('sceneOverlay');
+  const overlays = {
+    flaco: 'radial-gradient(ellipse at 50% 80%, rgba(80,10,20,0.4), rgba(10,4,8,0.9))',
+    primaveral: 'radial-gradient(ellipse at 50% 50%, rgba(255,200,200,0.1), rgba(40,20,30,0.7))',
+    miBuenAmor: 'radial-gradient(ellipse at 50% 60%, rgba(120,40,40,0.3), rgba(10,4,8,0.85))',
+    amarrame: 'radial-gradient(ellipse at 50% 50%, rgba(60,0,80,0.3), rgba(5,0,10,0.9))',
+    cielitoDeAbril: 'radial-gradient(ellipse at 50% 30%, rgba(100,150,200,0.2), rgba(10,15,30,0.8))',
+    paDondeElse: 'radial-gradient(ellipse at 50% 70%, rgba(40,50,70,0.4), rgba(8,10,15,0.9))',
+    laTrenza: 'radial-gradient(ellipse at 50% 60%, rgba(120,80,40,0.3), rgba(15,10,5,0.85))',
+    queSi: 'radial-gradient(ellipse at 50% 50%, rgba(200,100,50,0.2), rgba(15,8,5,0.8))',
+    ana: 'radial-gradient(ellipse at 50% 80%, rgba(20,10,5,0.5), rgba(5,2,0,0.95))',
+    yoTeQui: 'radial-gradient(ellipse at 50% 40%, rgba(20,10,40,0.3), rgba(5,2,10,0.85))'
+  };
+  ov.style.background = overlays[scene] || overlays.flaco;
+}
+
+/* ============================================
+   SCENE INITIALIZERS
+   ============================================ */
+function initScene(scene) {
+  const el = document.getElementById('cssElements');
+
+  switch(scene) {
+    case 'flaco':
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement('div');
+        s.className = 'scene-element smoke';
+        s.style.left = (20 + Math.random()*60) + '%';
+        s.style.bottom = (5 + Math.random()*15) + '%';
+        s.style.width = s.style.height = (60 + Math.random()*80) + 'px';
+        s.style.animationDuration = (6 + Math.random()*6) + 's';
+        s.style.animationDelay = (Math.random()*4) + 's';
+        el.appendChild(s);
+      }
+      for (let i = 0; i < 30; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H,
+          r: 1 + Math.random()*2, vx: -0.2 + Math.random()*0.4, vy: -0.3 - Math.random()*0.3,
+          alpha: Math.random()*0.5,
+          color: 'rgba(' + (180+Math.floor(Math.random()*75)) + ',' + (30+Math.floor(Math.random()*40)) + ',' + (30+Math.floor(Math.random()*40)) + ','
+        });
+      }
+      break;
+
+    case 'primaveral': {
+      const petalColors = ['#f5c6d0','#e8a87c','#d4a0a0','#f0b7c4','#c9a0dc','#a0d8c9'];
+      for (let i = 0; i < 15; i++) {
+        const p = document.createElement('div');
+        p.className = 'scene-element petal';
+        p.style.left = Math.random()*100 + '%';
+        p.style.top = '-20px';
+        p.style.background = petalColors[Math.floor(Math.random()*petalColors.length)];
+        p.style.width = (8 + Math.random()*10) + 'px';
+        p.style.height = (8 + Math.random()*10) + 'px';
+        p.style.animationDuration = (6 + Math.random()*8) + 's';
+        p.style.animationDelay = (Math.random()*8) + 's';
+        el.appendChild(p);
+      }
+      for (let i = 0; i < 20; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H,
+          r: 1.5 + Math.random()*2, vx: 0.1 + Math.random()*0.3, vy: -0.1 + Math.random()*0.2,
+          alpha: 0.2 + Math.random()*0.3,
+          color: ['rgba(245,198,208,','rgba(232,168,124,','rgba(192,160,220,'][Math.floor(Math.random()*3)]
+        });
+      }
+      break;
+    }
+
+    case 'miBuenAmor':
+      for (let i = 0; i < 15; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H,
+          r: 20 + Math.random()*60, vx: -0.1 + Math.random()*0.2, vy: -0.1 + Math.random()*0.2,
+          alpha: 0.02 + Math.random()*0.04,
+          color: ['rgba(180,80,80,','rgba(200,120,80,','rgba(160,60,60,'][Math.floor(Math.random()*3)]
+        });
+      }
+      for (let i = 0; i < 25; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H,
+          r: 1 + Math.random()*2, vx: -0.2 + Math.random()*0.4, vy: -0.5 - Math.random()*0.3,
+          alpha: 0.3 + Math.random()*0.4,
+          color: 'rgba(255,180,120,'
+        });
+      }
+      break;
+
+    case 'amarrame': {
+      const neonColors = ['#ff006e','#8338ec','#3a86ff','#ff006e','#fb5607'];
+      for (let i = 0; i < 6; i++) {
+        const nr = document.createElement('div');
+        nr.className = 'scene-element neon-ring';
+        const size = 80 + Math.random()*200;
+        nr.style.width = nr.style.height = size + 'px';
+        nr.style.left = (10 + Math.random()*70) + '%';
+        nr.style.top = (10 + Math.random()*60) + '%';
+        nr.style.borderColor = neonColors[Math.floor(Math.random()*neonColors.length)];
+        nr.style.animationDuration = (1.5 + Math.random()*2) + 's';
+        nr.style.animationDelay = (Math.random()*2) + 's';
+        nr.style.boxShadow = '0 0 15px ' + neonColors[Math.floor(Math.random()*neonColors.length)] + '40';
+        el.appendChild(nr);
+      }
+      for (let i = 0; i < 35; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H,
+          r: 1 + Math.random()*2.5,
+          vx: -1 + Math.random()*2, vy: -1 + Math.random()*2,
+          alpha: 0.4 + Math.random()*0.5,
+          color: ['rgba(255,0,110,','rgba(131,56,236,','rgba(58,134,255,'][Math.floor(Math.random()*3)]
+        });
+      }
+      break;
+    }
+
+    case 'cielitoDeAbril':
+      sceneParams.clouds = [];
+      for (let i = 0; i < 5; i++) {
+        sceneParams.clouds.push({
+          x: Math.random()*W, y: 80 + Math.random()*H*0.4,
+          w: 120 + Math.random()*200, h: 40 + Math.random()*60,
+          speed: 0.1 + Math.random()*0.2, alpha: 0.04 + Math.random()*0.04
+        });
+      }
+      for (let i = 0; i < 15; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H*0.7,
+          r: 1.5 + Math.random()*2, vx: 0.1 + Math.random()*0.2, vy: -0.05,
+          alpha: 0.2 + Math.random()*0.3,
+          color: 'rgba(150,200,255,'
+        });
+      }
+      break;
+
+    case 'paDondeElse':
+      for (let i = 0; i < 40; i++) {
+        const rd = document.createElement('div');
+        rd.className = 'scene-element raindrop';
+        rd.style.left = Math.random()*100 + '%';
+        rd.style.height = (15 + Math.random()*25) + 'px';
+        rd.style.animationDuration = (0.6 + Math.random()*0.8) + 's';
+        rd.style.animationDelay = (Math.random()*2) + 's';
+        rd.style.opacity = 0.3 + Math.random()*0.4;
+        el.appendChild(rd);
+      }
+      for (let i = 0; i < 20; i++) {
+        particles.push({
+          x: Math.random()*W, y: H*0.5 + Math.random()*H*0.4,
+          r: 3 + Math.random()*8, vx: 0, vy: 0,
+          alpha: 0.03 + Math.random()*0.06,
+          color: ['rgba(174,194,224,','rgba(200,180,140,','rgba(180,160,200,'][Math.floor(Math.random()*3)],
+          pulse: true, pulseSpeed: 0.01 + Math.random()*0.02, pulsePhase: Math.random()*Math.PI*2
+        });
+      }
+      break;
+
+    case 'laTrenza': {
+      const papelColors = ['#c0392b','#e67e22','#f1c40f','#27ae60','#8e44ad','#e74c3c','#d35400'];
+      for (let i = 0; i < 20; i++) {
+        const pp = document.createElement('div');
+        pp.className = 'scene-element papel-picado';
+        pp.style.left = Math.random()*100 + '%';
+        pp.style.background = papelColors[Math.floor(Math.random()*papelColors.length)];
+        pp.style.animationDuration = (4 + Math.random()*6) + 's';
+        pp.style.animationDelay = (Math.random()*5) + 's';
+        el.appendChild(pp);
+      }
+      for (let i = 0; i < 15; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H,
+          r: 1 + Math.random()*2, vx: -0.1 + Math.random()*0.2, vy: 0.2 + Math.random()*0.3,
+          alpha: 0.2 + Math.random()*0.3,
+          color: ['rgba(160,100,60,','rgba(180,120,60,','rgba(140,80,40,'][Math.floor(Math.random()*3)]
+        });
+      }
+      break;
+    }
+
+    case 'queSi':
+      for (let i = 0; i < 40; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H,
+          r: 1.5 + Math.random()*2.5,
+          vx: -0.5 + Math.random()*1, vy: -0.5 + Math.random()*1,
+          alpha: 0.3 + Math.random()*0.5,
+          color: ['rgba(255,200,50,','rgba(255,150,50,','rgba(255,100,100,','rgba(255,220,100,'][Math.floor(Math.random()*4)],
+          pulse: true, pulseSpeed: 0.03 + Math.random()*0.03, pulsePhase: Math.random()*Math.PI*2
+        });
+      }
+      break;
+
+    case 'ana': {
+      const candlePositions = [15, 25, 40, 55, 65, 75, 85];
+      candlePositions.forEach(pos => {
+        const c = document.createElement('div');
+        c.className = 'scene-element candle';
+        c.style.left = pos + '%';
+        c.style.bottom = (15 + Math.random()*10) + '%';
+        c.style.height = (30 + Math.random()*20) + 'px';
+        c.style.animationDelay = (Math.random()*0.5) + 's';
+        el.appendChild(c);
+      });
+      for (let i = 0; i < 12; i++) {
+        particles.push({
+          x: Math.random()*W, y: H*0.4 + Math.random()*H*0.3,
+          r: 2 + Math.random()*4, vx: 0, vy: -0.2 - Math.random()*0.2,
+          alpha: 0.05 + Math.random()*0.1,
+          color: 'rgba(255,200,100,'
+        });
+      }
+      break;
+    }
+
+    case 'yoTeQui':
+      for (let i = 0; i < 5; i++) {
+        const sl = document.createElement('div');
+        sl.className = 'scene-element stage-light';
+        sl.style.left = (15 + i*17) + '%';
+        sl.style.height = (40 + Math.random()*30) + '%';
+        sl.style.animationDelay = (i*0.6) + 's';
+        sl.style.animationDuration = (3 + Math.random()*2) + 's';
+        sl.style.opacity = 0.15 + Math.random()*0.15;
+        el.appendChild(sl);
+      }
+      for (let i = 0; i < 50; i++) {
+        particles.push({
+          x: Math.random()*W, y: Math.random()*H*0.7,
+          r: 0.5 + Math.random()*2, vx: 0, vy: 0,
+          alpha: 0.2 + Math.random()*0.6,
+          color: ['rgba(255,255,255,','rgba(245,198,208,','rgba(200,180,255,'][Math.floor(Math.random()*3)],
+          pulse: true, pulseSpeed: 0.01 + Math.random()*0.02, pulsePhase: Math.random()*Math.PI*2
+        });
+      }
+      for (let i = 0; i < 15; i++) {
+        particles.push({
+          x: Math.random()*W, y: H + Math.random()*100,
+          r: 1.5 + Math.random()*2, vx: -0.2 + Math.random()*0.4, vy: -0.4 - Math.random()*0.4,
+          alpha: 0.3 + Math.random()*0.4,
+          color: 'rgba(255,215,0,'
+        });
+      }
+      break;
+  }
+}
+
+/* ============================================
+   RENDER LOOP
+   ============================================ */
+let frameCount = 0;
+
+function render() {
+  animFrameId = requestAnimationFrame(render);
+  frameCount++;
+
+  ctx.clearRect(0, 0, W, H);
+  drawSceneBG();
+
+  // Particles
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < -20) p.x = W + 20;
+    if (p.x > W + 20) p.x = -20;
+    if (p.y < -20) p.y = H + 20;
+    if (p.y > H + 20) p.y = -20;
+
+    let alpha = p.alpha;
+    if (p.pulse) {
+      alpha *= 0.5 + 0.5 * Math.sin(frameCount * p.pulseSpeed + p.pulsePhase);
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + alpha + ')';
+    ctx.fill();
+  }
+
+  // Canvas-drawn figures (hearts, bears, tulips, etc.)
+  const colors = figColorMap[currentScene] || figColorMap.flaco;
+  for (let i = 0; i < canvasFigures.length; i++) {
+    const f = canvasFigures[i];
+    f.x += f.vx;
+    f.rotation += f.rotSpeed;
+    f.y = f.baseY + Math.sin(frameCount * f.floatSpeed + f.phase) * f.floatAmp;
+
+    // Wrap
+    if (f.x < -40) f.x = W + 40;
+    if (f.x > W + 40) f.x = -40;
+
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.rotation);
+
+    const fType = f.type;
+    const fColor = colors[fType] || colors.heart || '#f5c6d0';
+
+    switch(fType) {
+      case 'heart':
+      case 'heart_broken':
+      case 'cloud_heart':
+      case 'raindrop_heart':
+      case 'candle_heart':
+        drawHeart(0, 0, f.size, fColor, f.alpha);
+        break;
+      case 'star':
+        drawStar(0, 0, f.size, fColor, f.alpha);
+        break;
+      case 'bear':
+        drawBear(0, 0, f.size, colors.bear || '#d4a08a', f.alpha);
+        break;
+      case 'tulip':
+        drawTulip(0, 0, f.size, fColor, f.alpha);
+        break;
+      case 'flower':
+        drawFlower(0, 0, f.size, fColor, f.alpha);
+        break;
+      case 'rose':
+        drawRose(0, 0, f.size, fColor, f.alpha);
+        break;
+      case 'butterfly':
+        drawButterfly(0, 0, f.size, fColor, f.alpha, frameCount + i*100);
+        break;
+      case 'music_note':
+        drawMusicNote(0, 0, f.size, fColor, f.alpha);
+        break;
+      case 'lightning':
+        drawLightning(0, 0, f.size, fColor, f.alpha);
+        break;
+    }
+    ctx.restore();
+  }
+
+  // Scene-specific canvas effects
+  drawSceneEffects();
+}
+
+function drawSceneEffects() {
+  if (currentScene === 'cielitoDeAbril' && sceneParams.clouds) {
+    sceneParams.clouds.forEach(c => {
+      c.x += c.speed;
+      if (c.x > W + c.w) c.x = -c.w;
+      ctx.fillStyle = 'rgba(200,210,230,' + c.alpha + ')';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, c.w/2, c.h/2, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(c.x - c.w*0.25, c.y - c.h*0.2, c.w*0.35, c.h*0.4, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(c.x + c.w*0.2, c.y - c.h*0.15, c.w*0.3, c.h*0.35, 0, 0, Math.PI*2);
+      ctx.fill();
+    });
+  }
+
+  if (currentScene === 'flaco') {
+    const grd = ctx.createRadialGradient(W*0.5, H*0.85, 0, W*0.5, H*0.85, W*0.5);
+    grd.addColorStop(0, 'rgba(120,20,30,0.08)');
+    grd.addColorStop(1, 'rgba(120,20,30,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  if (currentScene === 'miBuenAmor') {
+    const grd = ctx.createRadialGradient(W*0.5, H*0.5, 0, W*0.5, H*0.5, W*0.4);
+    grd.addColorStop(0, 'rgba(200,100,60,0.05)');
+    grd.addColorStop(1, 'rgba(200,100,60,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  if (currentScene === 'ana') {
+    for (let i = 0; i < 7; i++) {
+      const x = W * (0.15 + i * 0.117);
+      const grd = ctx.createRadialGradient(x, H*0.75, 0, x, H*0.75, 60);
+      grd.addColorStop(0, 'rgba(255,180,80,0.06)');
+      grd.addColorStop(1, 'rgba(255,180,80,0)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  if (currentScene === 'yoTeQui') {
+    const sweepX = W * 0.5 + Math.sin(frameCount * 0.008) * W * 0.3;
+    const grd = ctx.createRadialGradient(sweepX, 0, 0, sweepX, 0, H*0.8);
+    grd.addColorStop(0, 'rgba(200,180,255,0.04)');
+    grd.addColorStop(0.5, 'rgba(100,50,150,0.02)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  if (currentScene === 'amarrame') {
+    const pulse = 0.5 + 0.5 * Math.sin(frameCount * 0.05);
+    const grd = ctx.createRadialGradient(W*0.5, H*0.5, 0, W*0.5, H*0.5, W*0.3 + pulse*100);
+    grd.addColorStop(0, 'rgba(255,0,110,' + (0.03*pulse) + ')');
+    grd.addColorStop(0.5, 'rgba(131,56,236,' + (0.02*pulse) + ')');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  if (currentScene === 'primaveral') {
+    const t = frameCount * 0.005;
+    const gx = W*0.5 + Math.sin(t)*W*0.2;
+    const gy = H*0.4 + Math.cos(t*0.7)*H*0.1;
+    const grd = ctx.createRadialGradient(gx, gy, 0, gx, gy, W*0.4);
+    grd.addColorStop(0, 'rgba(245,198,208,0.04)');
+    grd.addColorStop(1, 'rgba(245,198,208,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  if (currentScene === 'paDondeElse') {
+    ctx.fillStyle = 'rgba(30,35,50,0.3)';
+    const bw = W / 15;
+    for (let i = 0; i < 15; i++) {
+      const bh = 40 + Math.sin(i*1.7)*50 + Math.cos(i*0.8)*30;
+      ctx.fillRect(i*bw, H - bh - H*0.05, bw - 3, bh);
+    }
+  }
+
+  if (currentScene === 'queSi') {
+    const t = frameCount * 0.015;
+    for (let i = 0; i < 3; i++) {
+      const gx = W*(0.2 + i*0.3) + Math.sin(t + i*2)*80;
+      const gy = H*0.4 + Math.cos(t*0.8 + i)*60;
+      const grd = ctx.createRadialGradient(gx, gy, 0, gx, gy, 120);
+      grd.addColorStop(0, 'rgba(255,200,50,0.04)');
+      grd.addColorStop(1, 'rgba(255,200,50,0)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  if (currentScene === 'laTrenza') {
+    const grd = ctx.createRadialGradient(W*0.5, H*0.5, W*0.2, W*0.5, H*0.5, W*0.7);
+    grd.addColorStop(0, 'rgba(160,100,50,0.03)');
+    grd.addColorStop(1, 'rgba(0,0,0,0.1)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function drawSceneBG() {
+  const bgs = {
+    flaco: [15, 5, 10],
+    primaveral: [20, 12, 18],
+    miBuenAmor: [18, 8, 8],
+    amarrame: [8, 2, 15],
+    cielitoDeAbril: [10, 15, 28],
+    paDondeElse: [10, 12, 18],
+    laTrenza: [18, 12, 8],
+    queSi: [18, 10, 6],
+    ana: [8, 5, 3],
+    yoTeQui: [10, 5, 18]
+  };
+  const c = bgs[currentScene] || [10, 5, 10];
+  ctx.fillStyle = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+  ctx.fillRect(0, 0, W, H);
+}
+
+/* ============================================
+   START RENDER
+   ============================================ */
+render();
+</script>
+</body>
+</html>
